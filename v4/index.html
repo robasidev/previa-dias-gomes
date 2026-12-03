@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparar versões do site · Dias Gomes</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root { --fundo: #F5F6FB; --tinta: #141B33; --texto: #4B5470; --linha: #E2E6F0; --rosa: #C5408F; --rosa-claro: #F8E6F0; --petroleo: #1A5F6C; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 500 15px/1.5 "Manrope", system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+header { padding: 26px 0 8px; display: grid; gap: 6px; }
+header img { height: 38px; width: auto; }
+h1 { margin: 10px 0 0; font: 600 clamp(1.7rem, 4vw, 2.6rem)/1.1 "Fraunces", serif; letter-spacing: -.02em; }
+h1 em { color: var(--rosa); font-style: italic; font-weight: 500; }
+header p { margin: 0; color: var(--texto); max-width: 70ch; }
+.barra { position: sticky; top: 0; z-index: 5; background: rgba(245,246,251,.92); backdrop-filter: blur(10px); padding: 14px 0; border-bottom: 1px solid var(--linha); }
+.barra .wrap { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.grupo { display: flex; gap: 4px; background: #fff; border: 1px solid var(--linha); border-radius: 999px; padding: 4px; flex-wrap: wrap; }
+.grupo button { font: 800 .86rem "Manrope", sans-serif; border: 0; background: none; color: var(--texto); padding: 9px 15px; border-radius: 999px; cursor: pointer; }
+.grupo button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.grupo.versoes button[aria-pressed="true"] { background: var(--rosa); }
+.rot { font: 800 .7rem "Manrope", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--petroleo); }
+main { padding: 26px 0 60px; }
+.descr { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.descr div { background: #fff; border: 1px solid var(--linha); border-radius: 18px; padding: 14px 16px; font-size: .88rem; color: var(--texto); }
+.descr b { display: block; color: var(--tinta); font-size: .98rem; }
+.descr div.ativa { border-color: var(--rosa); box-shadow: 0 0 0 3px var(--rosa-claro); }
+.par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
+.cartao { display: grid; gap: 10px; }
+.cartao .tit { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cartao .tit b { font: 600 1.25rem "Fraunces", serif; }
+.cartao .tit a { font-weight: 800; font-size: .84rem; color: var(--rosa); text-decoration: none; }
+.pc { background: #1E2436; border-radius: 16px; padding: 26px 10px 10px; position: relative; box-shadow: 0 30px 60px -36px rgba(20,27,51,.6); }
+.pc::before { content: ""; position: absolute; left: 14px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: #FF5F57; box-shadow: 14px 0 #FEBC2E, 28px 0 #28C840; }
+.tela-pc { width: 100%; overflow: hidden; border-radius: 6px; background: #fff; position: relative; }
+.tela-pc iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; }
+.fone { width: 316px; background: #141B33; border-radius: 46px; padding: 12px; box-shadow: 0 30px 60px -30px rgba(20,27,51,.6); position: relative; }
+.fone::before { content: ""; position: absolute; left: 50%; top: 20px; width: 84px; height: 22px; margin-left: -42px; border-radius: 999px; background: #141B33; z-index: 2; }
+.tela-fone { width: 292px; height: 632px; overflow: hidden; border-radius: 34px; background: #141B33; position: relative; }
+.tela-fone iframe { position: absolute; left: 0; top: 34px; width: 390px; height: 800px; background: #fff; border: 0; transform: scale(.7487); transform-origin: 0 0; }
+.dica { font-size: .8rem; color: var(--texto); }
+.grade-fones { display: grid; grid-template-columns: repeat(4, max-content); gap: 26px; justify-content: center; }
+.grade-fones .cartao { justify-items: center; }
+.grade-pcs { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+@media (max-width: 1360px) { .grade-fones { grid-template-columns: repeat(2, max-content); } }
+@media (max-width: 1000px) { .par { grid-template-columns: 1fr; } .par .cartao.cel { justify-items: center; order: -1; } .grade-pcs { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .descr div:not(.ativa) { display: none; } .barra { position: static; } }
+@media (max-width: 700px) { .grade-fones { grid-template-columns: 1fr; justify-items: center; } }
+@media (max-width: 380px) { .fone { transform: scale(.9); transform-origin: top center; margin-bottom: -60px; } }
+[hidden] { display: none !important; }
+footer { color: var(--texto); font-size: .8rem; padding: 0 0 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../assets/fisioterapia-dias-gomes-logo.png" alt="Fisioterapia Dias Gomes">
+    <h1>Compare as versões <em>do seu site</em></h1>
+    <p>O site que está no ar hoje e as três propostas, no computador e no celular. Dá pra rolar e clicar dentro de cada tela, como se estivesse no site.</p>
+  </header>
+</div>
+<div class="barra">
+  <div class="wrap">
+    <span class="rot">Ver</span>
+    <div class="grupo" id="modo">
+      <button type="button" data-modo="uma" aria-pressed="true">Uma versão</button>
+      <button type="button" data-modo="fones" aria-pressed="false">Todas no celular</button>
+      <button type="button" data-modo="pcs" aria-pressed="false">Todas no computador</button>
+    </div>
+    <div class="grupo versoes" id="versoes">
+      <button type="button" data-v="0" aria-pressed="false">Site no ar</button>
+      <button type="button" data-v="1" aria-pressed="false">Versão 1</button>
+      <button type="button" data-v="2" aria-pressed="false">Versão 2</button>
+      <button type="button" data-v="3" aria-pressed="true">Versão 3</button>
+    </div>
+  </div>
+</div>
+<main class="wrap">
+  <div class="descr" id="descr"></div>
+  <div id="palco"></div>
+</main>
+<footer class="wrap">Prévia só pra aprovação. As versões 1, 2 e 3 não estão no Google nem contam no Analytics. A tela "Site no ar" é o site de verdade (www.fisioterapiadiasgomes.com.br).</footer>
+<script>
+(function () {
+  "use strict";
+  var V = [
+    { n: "Site no ar", u: "https://www.fisioterapiadiasgomes.com.br/", d: "O site publicado hoje, de setembro de 2026." },
+    { n: "Versão 1", u: "../", d: "O redesenho que você aprovou: círculos da logo, faixa do particular e +5.000 em destaque." },
+    { n: "Versão 2", u: "../v2/", d: "A versão 1 com o \"onde dói\", testes rápidos e a tela do app do paciente." },
+    { n: "Versão 3", u: "../v3/", d: "Visual novo inspirado no site de referência: títulos com serifa, cartões de entrada, R.O.T.A. gigante, testes em grade e dúvidas em conversa." }
+  ];
+  var modo = "uma", atual = 3, palco = document.getElementById("palco");
+  var pc = function (v) { return '<div class="cartao"><div class="tit"><b>' + V[v].n + ' · computador</b><a href="' + V[v].u + '" target="_blank" rel="noopener">Abrir em tela cheia &rarr;</a></div><div class="pc"><div class="tela-pc"><iframe src="' + V[v].u + '" title="' + V[v].n + ' no computador" loading="lazy"></iframe></div></div></div>'; };
+  var fone = function (v) { return '<div class="cartao cel"><div class="tit"><b>' + V[v].n + ' · celular</b></div><div class="fone"><div class="tela-fone"><iframe src="' + V[v].u + '" title="' + V[v].n + ' no celular" loading="lazy"></iframe></div></div></div>'; };
+  function ajustar() {
+    document.querySelectorAll(".tela-pc").forEach(function (t) {
+      var w = t.clientWidth, k = w / 1440; t.style.height = Math.round(900 * k) + "px";
+      var f = t.querySelector("iframe"); f.style.transform = "scale(" + k + ")";
+    });
+  }
+  function desenhar() {
+    document.querySelectorAll("#modo button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-modo") === modo); });
+    document.querySelectorAll("#versoes button").forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-v") === atual); });
+    document.getElementById("versoes").hidden = modo !== "uma";
+    document.getElementById("descr").innerHTML = V.map(function (x, i) { return '<div class="' + (modo === "uma" && i === atual ? "ativa" : "") + '"><b>' + x.n + "</b>" + x.d + "</div>"; }).join("");
+    if (modo === "uma") palco.innerHTML = '<div class="par">' + pc(atual) + fone(atual) + "</div>";
+    else if (modo === "fones") palco.innerHTML = '<div class="grade-fones">' + V.map(function (x, i) { return fone(i); }).join("") + "</div>";
+    else palco.innerHTML = '<div class="grade-pcs">' + V.map(function (x, i) { return pc(i); }).join("") + "</div>";
+    ajustar();
+  }
+  document.querySelectorAll("#modo button").forEach(function (b) { b.addEventListener("click", function () { modo = b.getAttribute("data-modo"); desenhar(); }); });
+  document.querySelectorAll("#versoes button").forEach(function (b) { b.addEventListener("click", function () { atual = +b.getAttribute("data-v"); desenhar(); }); });
+  addEventListener("resize", ajustar);
+  desenhar();
+})();
+</script>
+</body>
+</html>
