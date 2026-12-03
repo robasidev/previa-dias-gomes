@@ -287,8 +287,8 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
 /* equipe */
 .equipe-grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .pessoa { background: #fff; border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; }
-.pessoa .ft { aspect-ratio: 3 / 3.6; overflow: hidden; background: var(--fundo2); }
-.pessoa .ft img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pessoa .ft { aspect-ratio: 5 / 6; overflow: hidden; background: var(--fundo2); }
+.pessoa .ft img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .pessoa .tx { padding: 14px 16px 18px; }
 .pessoa h3 { font-size: 1.3rem; }
 .pessoa .papel { font: 800 .68rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--rosa); }
