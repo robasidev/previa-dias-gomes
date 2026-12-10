@@ -98,6 +98,7 @@ dialog .bts { display: grid; gap: 8px; }
 dialog .bts button { font: 800 .95rem var(--sans); border: 1.5px solid var(--linha); background: #fff; color: var(--tinta); padding: 12px; border-radius: 999px; cursor: pointer; }
 dialog .bts .zap { background: var(--zap); border-color: var(--zap); color: #fff; }
 dialog small { color: var(--texto); }
+  .item input.login { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; font: inherit; font-size: 16px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
 </style>
 </head>
 <body>
@@ -204,9 +205,9 @@ dialog small { color: var(--texto); }
         desc: "Guardei a inscrição municipal e a alíquota de 6%. Falta o código do serviço que você usa no Emissor Nacional (ou o contador passa).", ph: "Código" },
 
       { grupo: "Pra mandar" },
-      { id: "a-asaas", t: "mandar", titulo: "Chave do Asaas (cobrança por Pix, boleto e cartão)",
-        desc: "Com ela, o botão “Gerar cobrança” manda pro paciente um link de pagamento, e quando ele paga já dá baixa sozinho.",
-        aviso: "Não escreve a chave aqui. Manda direto pro Roberto quando ele pedir." },
+      { id: "a-asaas", t: "mandar", login: true, titulo: "Login do Asaas (cobrança por Pix, boleto e cartão)",
+        desc: "Pra conectar a cobrança, me passa o login e a senha do Asaas. Eu entro e faço a conexão. Se o Asaas mandar um código por SMS ou e-mail na hora, te peço.",
+        aviso: "A senha não fica salva no celular: ela só vai na mensagem pro Roberto. Se fechar a página, digita de novo." },
 
       { grupo: "Suas ideias" },
       { id: "a-livre", t: "livre", titulo: "Sugestões livres pro app", desc: "Algo que faria seu dia mais fácil, uma tela confusa, um botão que falta.", ph: "Escreve aqui o que quiser" }
@@ -216,6 +217,7 @@ dialog small { color: var(--texto); }
   var CHAVE = "dg-retorno-juliana-v1";
   var R = {};
   try { R = JSON.parse(localStorage.getItem(CHAVE) || "{}") || {}; } catch (e) { R = {}; }
+  var LOGIN = {}; /* login e senha do Asaas: só na memória, nunca no localStorage */
   var tSalvo;
   function salvar() {
     try { localStorage.setItem(CHAVE, JSON.stringify(R)); } catch (e) {}
@@ -228,7 +230,7 @@ dialog small { color: var(--texto); }
     if (it.t === "pergunta") return (it.opcoes || []).map(function (o) { return [o, ""]; });
     return OP[it.t] || [];
   }
-  function respondido(it) { var r = R[it.id] || {}; return !!(r.op || (r.nota && r.nota.trim())); }
+  function respondido(it) { var r = R[it.id] || {}; if (it.login && LOGIN.email && LOGIN.senha) return true; return !!(r.op || (r.nota && r.nota.trim())); }
   function estado(it) {
     var r = R[it.id] || {};
     if (!r.op) return respondido(it) ? "ok" : "";
@@ -250,6 +252,8 @@ dialog small { color: var(--texto); }
         (it.aviso ? '<div class="aviso">' + it.aviso + "</div>" : "") +
         (it.links ? '<div class="links">' + it.links.map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + " ↗</a>"; }).join("") + "</div>" : "") +
         (ops.length ? '<div class="opcoes">' + ops.map(function (o) { return '<button type="button" class="' + o[1] + '" aria-pressed="' + (r.op === o[0]) + '" data-op="' + esc(o[0]) + '">' + o[0] + "</button>"; }).join("") + "</div>" : "") +
+        (it.login ? '<input class="login" type="email" data-campo="email" autocomplete="off" placeholder="E-mail do login do Asaas" aria-label="E-mail do login do Asaas" value="' + esc(LOGIN.email || "") + '">' +
+          '<input class="login" type="password" data-campo="senha" autocomplete="off" placeholder="Senha do Asaas" aria-label="Senha do Asaas" value="' + esc(LOGIN.senha || "") + '">' : "") +
         '<textarea rows="' + (it.t === "livre" ? 4 : 1) + '" placeholder="' + esc(it.ph || "Comentário (opcional)") + '" aria-label="Comentário sobre: ' + esc(it.titulo.replace(/<[^>]+>/g, "")) + '">' + esc(r.nota || "") + "</textarea>" +
         "</article>";
       return h;
@@ -284,6 +288,10 @@ dialog small { color: var(--texto); }
   });
   var tDig;
   document.querySelector("main").addEventListener("input", function (e) {
+    if (e.target.classList.contains("login")) {
+      LOGIN[e.target.getAttribute("data-campo")] = e.target.value;
+      var c = e.target.closest(".item"); c.className = "item " + estado(achar(c.getAttribute("data-id"))); contar(); return;
+    }
     if (e.target.tagName !== "TEXTAREA") return;
     var card = e.target.closest(".item"), id = card.getAttribute("data-id");
     R[id] = R[id] || {}; R[id].nota = e.target.value; R[id].quando = new Date().toISOString();
@@ -314,6 +322,7 @@ dialog small { color: var(--texto); }
         if (!it.id) return;
         if (it.t !== "livre") n++;
         var r = R[it.id] || {}, nota = (r.nota || "").trim();
+        if (it.login && (LOGIN.email || LOGIN.senha)) nota = ("Login: " + (LOGIN.email || "").trim() + "\nSenha: " + (LOGIN.senha || "") + (nota ? "\n" + nota : ""));
         if (!r.op && !nota) { if (it.t !== "livre") faltam++; return; }
         var cab = it.t === "livre" ? "💡 " + limpa(it.titulo) : n + ". " + limpa(it.titulo);
         bloco.push(cab + (r.op ? " → *" + r.op + "*" : "") + (nota ? "\n   ↳ " + nota.replace(/\n+/g, "\n   ") : ""));
