@@ -33,7 +33,7 @@ h1 em, h2 em { color: var(--rosa); font-style: italic; font-weight: 500; }
 .como span.n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa); font: 800 .8rem/24px var(--sans); text-align: center; }
 
 .abas { position: sticky; top: 0; z-index: 5; background: rgba(245,246,251,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 12px 0; margin-top: 14px; border-bottom: 1px solid var(--linha); }
-.abas .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.abas .wrap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .abas button { font: 800 .98rem var(--sans); border: 1px solid var(--linha); background: var(--branco); color: var(--tinta); padding: 12px 10px; border-radius: 999px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .abas button[aria-selected="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
 .abas button { white-space: nowrap; }
@@ -118,11 +118,13 @@ dialog small { color: var(--texto); }
   <div class="wrap">
     <button type="button" role="tab" id="aba-site" aria-controls="p-site" aria-selected="true">Site <span class="cont" id="c-site"></span></button>
     <button type="button" role="tab" id="aba-app" aria-controls="p-app" aria-selected="false">App<span class="longo"> da clínica</span> <span class="cont" id="c-app"></span></button>
+    <button type="button" role="tab" id="aba-fim" aria-controls="p-fim" aria-selected="false">Fim de ano <span class="cont" id="c-fim"></span></button>
   </div>
 </nav>
 <main class="wrap">
   <section class="painel" id="p-site" role="tabpanel" aria-labelledby="aba-site"></section>
   <section class="painel" id="p-app" role="tabpanel" aria-labelledby="aba-app" hidden></section>
+  <section class="painel" id="p-fim" role="tabpanel" aria-labelledby="aba-fim" hidden></section>
   <p class="fim">Dúvida em algum item? Me manda um áudio, é só dizer o número.<br><button type="button" id="limpar">Apagar minhas respostas deste celular</button></p>
 </main>
 
@@ -211,6 +213,17 @@ dialog small { color: var(--texto); }
 
       { grupo: "Suas ideias" },
       { id: "a-livre", t: "livre", titulo: "Sugestões livres pro app", desc: "Algo que faria seu dia mais fácil, uma tela confusa, um botão que falta.", ph: "Escreve aqui o que quiser" }
+    ],
+    fim: [
+      { intro: "Com isso eu deixo o horário de fim de ano certo no Google, pra ninguém dar com a porta fechada." },
+      { id: "f-2412", t: "pergunta", titulo: "Quinta 24/12 (véspera de Natal)", opcoes: ["Aberto normal", "Aberto só de manhã, até (escrevo)", "Fechado"], ph: "Até que horas?" },
+      { id: "f-2512", t: "pergunta", titulo: "Sexta 25/12 (Natal)", opcoes: ["Fechado", "Aberto (escrevo o horário)"], ph: "Horário" },
+      { id: "f-2612", t: "pergunta", titulo: "Sábado 26/12", opcoes: ["Aberto normal (sábado, 9h às 15h)", "Horário diferente (escrevo)", "Fechado"], ph: "Horário" },
+      { id: "f-3112", t: "pergunta", titulo: "Quinta 31/12 (véspera de Ano Novo)", opcoes: ["Aberto normal", "Aberto só de manhã, até (escrevo)", "Fechado"], ph: "Até que horas?" },
+      { id: "f-0101", t: "pergunta", titulo: "Sexta 01/01 (Ano Novo)", opcoes: ["Fechado", "Aberto (escrevo o horário)"], ph: "Horário" },
+      { id: "f-0201", t: "pergunta", titulo: "Sábado 02/01", opcoes: ["Aberto normal (sábado, 9h às 15h)", "Horário diferente (escrevo)", "Fechado"], ph: "Horário" },
+      { id: "f-recesso", t: "pergunta", titulo: "Recesso ou férias da equipe entre essas datas?", opcoes: ["Não", "Sim (escrevo os dias)"], ph: "Quais dias?" },
+      { id: "f-casa", t: "pergunta", titulo: "Atendimento em casa nesses dias segue igual?", opcoes: ["Sim", "Muda (explico)"], ph: "O que muda?" }
     ]
   };
 
@@ -241,6 +254,7 @@ dialog small { color: var(--texto); }
   function desenhar(qual) {
     var n = 0;
     document.getElementById("p-" + qual).innerHTML = DADOS[qual].map(function (it) {
+      if (it.intro) return '<p style="margin:16px 2px 4px;font-size:1rem;line-height:1.5">' + it.intro + "</p>";
       if (it.grupo) return '<h2 class="grupo-tit">' + it.grupo + "</h2>";
       n++;
       var r = R[it.id] || {}, ops = opcoes(it);
@@ -263,7 +277,7 @@ dialog small { color: var(--texto); }
   function itens(qual) { return DADOS[qual].filter(function (x) { return x.id && x.t !== "livre"; }); }
   function contar() {
     var tot = 0, feitos = 0;
-    ["site", "app"].forEach(function (q) {
+    ["site", "app", "fim"].forEach(function (q) {
       var l = itens(q), f = l.filter(respondido).length;
       document.getElementById("c-" + q).textContent = f + "/" + l.length;
       tot += l.length; feitos += f;
@@ -273,7 +287,7 @@ dialog small { color: var(--texto); }
   }
 
   function achar(id) {
-    var a = null; ["site", "app"].forEach(function (q) { DADOS[q].forEach(function (x) { if (x.id === id) a = x; }); }); return a;
+    var a = null; ["site", "app", "fim"].forEach(function (q) { DADOS[q].forEach(function (x) { if (x.id === id) a = x; }); }); return a;
   }
   document.querySelector("main").addEventListener("click", function (e) {
     var b = e.target.closest(".opcoes button"); if (!b) return;
@@ -284,7 +298,7 @@ dialog small { color: var(--texto); }
     card.querySelectorAll(".opcoes button").forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-op") === R[id].op); });
     card.className = "item " + (achar(id).t === "livre" ? "livre " : "") + estado(achar(id));
     salvar();
-    if (R[id].op && b.classList.contains("aj")) card.querySelector("textarea").focus();
+    if (R[id].op && (b.classList.contains("aj") || /\((escrevo|explico)/.test(op))) card.querySelector("textarea").focus();
   });
   var tDig;
   document.querySelector("main").addEventListener("input", function (e) {
@@ -303,7 +317,7 @@ dialog small { color: var(--texto); }
 
   /* abas */
   function aba(qual) {
-    ["site", "app"].forEach(function (q) {
+    ["site", "app", "fim"].forEach(function (q) {
       document.getElementById("aba-" + q).setAttribute("aria-selected", q === qual);
       document.getElementById("p-" + q).hidden = q !== qual;
     });
@@ -311,12 +325,13 @@ dialog small { color: var(--texto); }
   }
   document.getElementById("aba-site").addEventListener("click", function () { aba("site"); window.scrollTo(0, document.querySelector(".abas").offsetTop); });
   document.getElementById("aba-app").addEventListener("click", function () { aba("app"); window.scrollTo(0, document.querySelector(".abas").offsetTop); });
+  document.getElementById("aba-fim").addEventListener("click", function () { aba("fim"); window.scrollTo(0, document.querySelector(".abas").offsetTop); });
 
   /* mensagem */
   function limpa(s) { return s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); }
   function mensagem() {
-    var d = new Date(), linhas = ["*Retorno da Juliana · site e app* (" + d.toLocaleDateString("pt-BR") + ")"], faltam = 0;
-    [["site", "🌐 *SITE*"], ["app", "📱 *APP DA CLÍNICA*"]].forEach(function (par) {
+    var d = new Date(), linhas = ["*Retorno da Juliana · site, app e fim de ano* (" + d.toLocaleDateString("pt-BR") + ")"], faltam = 0;
+    [["site", "🌐 *SITE*"], ["app", "📱 *APP DA CLÍNICA*"], ["fim", "🎄 *FIM DE ANO*"]].forEach(function (par) {
       var n = 0, bloco = [];
       DADOS[par[0]].forEach(function (it) {
         if (!it.id) return;
@@ -351,12 +366,12 @@ dialog small { color: var(--texto); }
   });
   document.getElementById("limpar").addEventListener("click", function () {
     if (!confirm("Apagar todas as respostas deste celular?")) return;
-    R = {}; salvar(); desenhar("site"); desenhar("app"); contar();
+    R = {}; salvar(); desenhar("site"); desenhar("app"); desenhar("fim"); contar();
   });
 
-  desenhar("site"); desenhar("app"); contar();
+  desenhar("site"); desenhar("app"); desenhar("fim"); contar();
   document.querySelectorAll("textarea").forEach(function (t) { if (t.value) { t.style.height = t.scrollHeight + 2 + "px"; } });
-  aba(location.hash === "#app" ? "app" : "site");
+  aba(location.hash === "#app" ? "app" : location.hash === "#fim" ? "fim" : "site");
 })();
 </script>
 </body>
